@@ -24,9 +24,7 @@ const RELEASES: ReleaseItem[] = [
         image: "/releases/10-larry-june-tiny-desk-webp-5000x3000.png",
         news: "Larry June has a stellar performance at Tiny Desk",
         link: "https://www.youtube.com/watch?v=UTS64O3LIAM&list=RDUTS64O3LIAM&start_radio=1",
-        accentA: "#22d3ee",
-        accentB: "#a855f7",
-        blend: "screen",
+
     },
     {
         id: "rel-2",
@@ -37,9 +35,7 @@ const RELEASES: ReleaseItem[] = [
         image: "/releases/TwerkvsOSolo.jpg",
         news: "NJ TWORK vs OSOLO.",
         link: "https://www.youtube.com/watch?v=rQL9gpZeda0",
-        accentA: "#ef4444",
-        accentB: "#f59e0b",
-        blend: "hard-light",
+     
     },
     {
         id: "rel-3",
@@ -50,9 +46,7 @@ const RELEASES: ReleaseItem[] = [
         image: "/releases/BossmanDlowjiff-3000x3000.png",
         news: "Bossman Dlow kicks it of this week for Emerging Smoke.",
         link: "https://open.spotify.com/playlist/77Rulvmv3bI5BPVp2AfQ9u?si=c3c58d607b994086",
-        accentA: "#3b82f6",
-        accentB: "#ec4899",
-        blend: "overlay",
+     
     },
     {
         id: "rel-4",
@@ -63,9 +57,7 @@ const RELEASES: ReleaseItem[] = [
         image: "/releases/chaseshakur.jpg",
         news: "Strong month for R&B featuring Chase Shakur on Modern R&B.",
         link: "https://open.spotify.com/playlist/3vLecP1QWpcEf3bwRgxitX?si=b3f2a8849e2e42c4",
-        accentA: "#10b981",
-        accentB: "#eab308",
-        blend: "color-dodge",
+     
     },
     {
         id: "rel-5",
@@ -76,9 +68,7 @@ const RELEASES: ReleaseItem[] = [
         image: "/releases/Marko Stat$.jpg",
         news: "Marko Stat$ leads the charge this week on Top Finds with a cozy tune!",
         link: "https://open.spotify.com/playlist/5UYIJPJQXW70iCJUUfD00K?si=8edd522c32a64f1d",
-        accentA: "#f43f5e",
-        accentB: "#8b5cf6",
-        blend: "difference",
+       
     },
 ];
 
