@@ -217,41 +217,48 @@ export default function PlaylistPortal() {
     setShowResults(false);
   };
 
-  // === UPDATED SUBMIT WITH PAYMENT FLOW ===
+  // === UPDATED SUBMIT WITH PAYMENT FLOW (EMAIL SENT ONLY AFTER PAYMENT) ===
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
 
-    try {
-      // 1. Save submission details to backend / email
-      await fetch("/api/submit-form", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...formData,
-          playlistChoice: selectedPlaylist?.name || formData.playlistChoice,
-          spotifyTrackId: selectedTrack?.id,
-          tipAmount,
-          totalCents,
-          paymentMethod,
-        }),
-      });
+    const submissionPayload = {
+      email: formData.email,
+      artistName: formData.artistName,
+      trackName: formData.trackName,
+      spotifyLink: formData.spotifyLink,
+      playlistChoice: selectedPlaylist?.name || formData.playlistChoice,
+      spotifyTrackId: selectedTrack?.id,
+      tipAmount,
+      totalCents,
+      paymentMethod,
+    };
 
-      // 2. Route to selected payment provider
+    try {
       if (paymentMethod === "stripe") {
         const res = await fetch("/api/payment/stripe", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             amountCents: totalCents,
-            email: formData.email,
-            trackName: formData.trackName,
-            playlist: selectedPlaylist?.name,
+            ...submissionPayload,
           }),
         });
-        const { url } = await res.json();
-        window.location.href = url;
+        const data = await res.json();
+
+        if (!res.ok || !data.url) {
+          setErrorMsg(data.error || "Stripe checkout failed");
+          setLoading(false);
+          return;
+        }
+
+        window.location.href = data.url;
       } else {
+        // Store submission for PayPal capture step
+        sessionStorage.setItem(
+          "pendingSubmission",
+          JSON.stringify(submissionPayload)
+        );
         router.push(
           `/paypal-checkout?amount=${totalCents}&email=${encodeURIComponent(
             formData.email
@@ -259,6 +266,7 @@ export default function PlaylistPortal() {
         );
       }
     } catch {
+      setErrorMsg("Payment initialization failed");
       setLoading(false);
     }
   };
@@ -280,21 +288,21 @@ export default function PlaylistPortal() {
           <img
             src="/LOGO.jpg"
             alt="Logo"
-            className="w-10 h-10 rounded-full object-cover border border-white/10"
+            className="w-13 h-10 rounded-full object-cover border border-white/10"
           />
           <span className="font-bold tracking-wider text-sm uppercase text-white/80">
-            Illu$tr3us Portal
+             ILLU$TR3U$ MUSIC
           </span>
         </div>
 
         <nav className="hidden md:flex gap-6 text-xs font-semibold uppercase tracking-widest text-white/60">
           <a href="#stream-bays" className="hover:text-cyan-400 transition">
-            Stream Bays
+            Featured Playlists
           </a>
-          <a href="#" className="hover:text-cyan-400 transition">
+          <a href="/releases" className="hover:text-cyan-400 transition">
             Releases
           </a>
-          <a href="#" className="hover:text-cyan-400 transition">
+          <a href="/about" className="hover:text-cyan-400 transition">
             About
           </a>
         </nav>

@@ -5,7 +5,18 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
 
 export async function POST(request: NextRequest) {
   try {
-    const { amountCents, email, trackName, playlist } = await request.json();
+    const body = await request.json();
+    const {
+      amountCents,
+      email,
+      artistName,
+      trackName,
+      spotifyLink,
+      playlistChoice,
+      spotifyTrackId,
+      tipAmount,
+      paymentMethod,
+    } = body;
 
     if (!amountCents || amountCents < 200) {
       return NextResponse.json({ error: "Invalid amount" }, { status: 400 });
@@ -22,13 +33,23 @@ export async function POST(request: NextRequest) {
             currency: "usd",
             product_data: {
               name: "Playlist Review Fee",
-              description: `${trackName} → ${playlist}`,
+              description: `${trackName} → ${playlistChoice}`,
             },
             unit_amount: amountCents,
           },
           quantity: 1,
         },
       ],
+      metadata: {
+        email: email || "",
+        artistName: artistName || "",
+        trackName: trackName || "",
+        spotifyLink: spotifyLink || "",
+        playlistChoice: playlistChoice || "",
+        spotifyTrackId: spotifyTrackId || "",
+        tipAmount: String(tipAmount ?? 0),
+        paymentMethod: paymentMethod || "stripe",
+      },
       success_url: `${baseUrl}/thank-you?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${baseUrl}/`,
     });
@@ -37,7 +58,7 @@ export async function POST(request: NextRequest) {
   } catch (err: any) {
     console.error("Stripe session error:", err);
     return NextResponse.json(
-      { error: err.message || "Stripe session failed" },
+      { error: "Stripe session failed" },
       { status: 500 }
     );
   }

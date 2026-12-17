@@ -74,23 +74,31 @@ function PayPalCheckoutContent() {
             if (!res.ok) throw new Error(data.error || "Create order failed");
             return data.id;
           },
-          onApprove: async (data: any) => {
-            setStatus("Capturing payment...");
-            const res = await fetch("/api/payment/paypal/capture-order", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ orderId: data.orderID }),
-            });
-            const result = await res.json();
-            if (!res.ok || result.status !== "COMPLETED") {
-              setError("Payment capture failed. Please contact support.");
-              return;
-            }
-            router.push("/thank-you");
-          },
-          onCancel: () => {
-            setStatus("Payment cancelled. You can try again.");
-          },
+            onApprove: async (data: any) => {
+                setStatus("Capturing payment...");
+
+                const pendingRaw = sessionStorage.getItem("pendingSubmission");
+                const submission = pendingRaw ? JSON.parse(pendingRaw) : null;
+
+                const res = await fetch("/api/payment/paypal/capture-order", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        orderId: data.orderID,
+                        submission,
+                    }),
+                });
+
+                const result = await res.json();
+                if (!res.ok || result.status !== "COMPLETED") {
+                    setError("Payment capture failed. Please contact support.");
+                    return;
+                }
+
+                sessionStorage.removeItem("pendingSubmission");
+                router.push("/thank-you");
+            },
+
           onError: (err: any) => {
             console.error("PayPal Button Error:", err);
             setError("PayPal encountered an error. Please try again.");
