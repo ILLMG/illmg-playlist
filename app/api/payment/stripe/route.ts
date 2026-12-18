@@ -1,11 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
+function getStripe() {
+    const key = process.env.STRIPE_SECRET_KEY;
+    if (!key) {
+        throw new Error("STRIPE_SECRET_KEY is not set");
+    }
+    return new Stripe(key);
+}
 
 export async function POST(request: NextRequest) {
-  try {
-    const body = await request.json();
+    try {
+        const stripe = getStripe();
     const {
       amountCents,
       email,
