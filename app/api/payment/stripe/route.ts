@@ -12,6 +12,7 @@ function getStripe() {
 export async function POST(request: NextRequest) {
     try {
         const stripe = getStripe();
+        const body = await request.json();
     const {
       amountCents,
       email,

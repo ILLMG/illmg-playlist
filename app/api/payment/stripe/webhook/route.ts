@@ -20,12 +20,16 @@ export async function POST(request: NextRequest) {
 
     const sig = request.headers.get("stripe-signature");
     const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
-
-  const rawBody = await request.text();
+    if (!sig || !webhookSecret) {
+        return NextResponse.json({ error: "Missing signature" }, { status: 400 });
+    }
+    const rawBody = await request.text();
+    const signature: string = sig;
+    const secret: string = webhookSecret;
 
   let event: Stripe.Event;
   try {
-    event = stripe.webhooks.constructEvent(rawBody, sig, webhookSecret);
+      event = stripe.webhooks.constructEvent(rawBody, signature, secret);;
   } catch (err: any) {
     console.error("Webhook signature verification failed:", err.message);
     return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
